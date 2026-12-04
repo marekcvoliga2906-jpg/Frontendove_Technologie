@@ -1,11 +1,17 @@
-<script setup></script>
+<script setup>
+import { useCounterStore } from '@/stores/counter'
+
+const counter = useCounterStore()
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
-</template>
+  <main>
+    <h2>Počet: {{ counter.count }}</h2>
+    <p>Párnosť: {{ counter.parnost }}</p>
 
-<style scoped></style>
+    <button @click="counter.add()">+</button>
+    <button @click="counter.subtract()">-</button>
+    <button @click="counter.doubleCount()">*2</button>
+    
+  </main>
+</template>

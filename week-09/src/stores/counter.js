@@ -3,10 +3,23 @@ import { defineStore } from 'pinia'
 
 export const useCounterStore = defineStore('counter', () => {
   const count = ref(0)
-  const doubleCount = computed(() => count.value * 2)
-  function increment() {
-    count.value++
+  
+  function add() {
+  count.value++
   }
 
-  return { count, doubleCount, increment }
+   function subtract() {
+    if (count.value > 0) {
+      count.value--
+    }
+  }
+
+  function doubleCount() {
+    count.value = count.value * 2
+  }
+  
+  const parnost = computed(() => count.value % 2 === 1 ? 'neparne' : 'parne')
+
+
+  return { count,add,subtract,doubleCount,parnost}
 })
