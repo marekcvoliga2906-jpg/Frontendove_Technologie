@@ -1,84 +1,133 @@
-import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import { apartments } from '../data/apartments.js'
+import { ref, computed } from 'vue'
 
 export const useApartmentStore = defineStore('apartments', () => {
-  // 1. Reaktívny stav (state)
-  const apartmentsList = ref(apartments)
+  const apartments = ref([])
+  const loading = ref(false)
+  const error = ref(null)
+  const favorites = ref(JSON.parse(localStorage.getItem('favoriteApartments') || '[]'))
 
   const filters = ref({
-    search: '',
-    maxPrice: null,
+    query: '',
     guests: null,
-    minGuests: null,
-    maxGuests: null,
-    amenity: ''
+    maxPrice: null,
+    amenity: '',
   })
 
-  const favoriteIds = ref([])
+  async function fetchApartments(force = false) {
+    if (apartments.value.length > 0 && !force) {
+      return
+    }
 
-  // 2. Odvodené dáta (computed / getters)
+    loading.value = true
+    error.value = null
+
+    try {
+      const response = await fetch('/api/apartments.php')
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Nepodarilo sa načítať apartmány.')
+      }
+
+      apartments.value = Array.isArray(data) ? data : []
+    } catch (err) {
+      error.value = err.message || 'Chyba pri komunikácii so serverom.'
+    } finally {
+      loading.value = false
+    }
+  }
+
+  function getApartmentBySlug(slug) {
+    return apartments.value.find((apt) => apt.slug === slug) || null
+  }
+
+  function getApartmentById(id) {
+    return apartments.value.find((apt) => Number(apt.id) === Number(id)) || null
+  }
+
+  function toggleFavorite(apartmentId) {
+    const id = Number(apartmentId)
+    const index = favorites.value.indexOf(id)
+
+    if (index === -1) {
+      favorites.value.push(id)
+    } else {
+      favorites.value.splice(index, 1)
+    }
+
+    localStorage.setItem('favoriteApartments', JSON.stringify(favorites.value))
+  }
+
+  function isFavorite(apartmentId) {
+    return favorites.value.includes(Number(apartmentId))
+  }
+
+  function resetFilters() {
+    filters.value = {
+      query: '',
+      guests: null,
+      maxPrice: null,
+      amenity: '',
+    }
+  }
+
   const filteredApartments = computed(() => {
-    return apartmentsList.value.filter((apt) => {
-      const searchText = filters.value.search.trim().toLowerCase()
-      const matchesSearch =
-        !searchText ||
-        apt.title.toLowerCase().includes(searchText) ||
-        apt.location.toLowerCase().includes(searchText)
+    return apartments.value.filter((apt) => {
+      const q = filters.value.query.trim().toLowerCase()
+      const matchesQuery =
+        !q ||
+        apt.title.toLowerCase().includes(q) ||
+        apt.location.toLowerCase().includes(q)
+
+      const guestCount = filters.value.guests ? Number(filters.value.guests) : null
+      const matchesGuests =
+        !guestCount ||
+        (guestCount >= Number(apt.minGuests || 1) &&
+          guestCount <= Number(apt.maxGuests || 99))
 
       const matchesPrice =
         !filters.value.maxPrice ||
         Number(apt.pricePerNight) <= Number(filters.value.maxPrice)
 
-      const matchesGuests =
-        !filters.value.guests ||
-        (Number(filters.value.guests) >= Number(apt.minGuests) &&
-          Number(filters.value.guests) <= Number(apt.maxGuests))
-
       const matchesAmenity =
         !filters.value.amenity ||
-        apt.amenities.includes(filters.value.amenity)
+        (Array.isArray(apt.amenities) && apt.amenities.includes(filters.value.amenity))
 
-      return matchesSearch && matchesPrice && matchesGuests && matchesAmenity
+      return matchesQuery && matchesGuests && matchesPrice && matchesAmenity
     })
   })
 
-  const favoriteApartments = computed(() => {
-    return apartmentsList.value.filter((apt) => favoriteIds.value.includes(apt.id))
+  const availableAmenities = computed(() => {
+    const set = new Set()
+    for (const apt of apartments.value) {
+      if (Array.isArray(apt.amenities)) {
+        for (const item of apt.amenities) {
+          set.add(item)
+        }
+      }
+    }
+    return Array.from(set)
   })
 
-  // 3. Akcie (functions)
-  function resetFilters() {
-    filters.value = {
-      search: '',
-      maxPrice: null,
-      guests: null,
-      amenity: ''
-    }
-  }
+  const favoriteApartments = computed(() => {
+    return apartments.value.filter((apt) => favorites.value.includes(Number(apt.id)))
+  })
 
-  function toggleFavorite(apartmentId) {
-    const index = favoriteIds.value.indexOf(apartmentId)
-    if (index === -1) {
-      favoriteIds.value.push(apartmentId)
-    } else {
-      favoriteIds.value.splice(index, 1)
-    }
-  }
-
-  function getApartmentBySlug(slug) {
-    return apartmentsList.value.find((apt) => String(apt.slug) === String(slug))
-  }
-
-  // 4. Sprístupnenie von
   return {
-    apartmentsList,
+    apartments,
+    loading,
+    error,
+    favorites,
     filters,
-    favoriteIds,
-    filteredApartments,
-    favoriteApartments,
-    resetFilters,
+    fetchApartments,
+    getApartmentBySlug,
+    getApartmentById,
     toggleFavorite,
-    getApartmentBySlug
+    isFavorite,
+    resetFilters,
+    filteredApartments,
+    availableAmenities,
+    favoriteApartments,
   }
 })
