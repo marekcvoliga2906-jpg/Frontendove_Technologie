@@ -13,6 +13,12 @@ onMounted(() => {
 const featuredApartments = computed(() => {
   return apartmentStore.apartments.slice(0, 3)
 })
+
+function getFirstImage(apt) {
+  return Array.isArray(apt?.images) && apt.images.length > 0
+    ? apt.images[0]
+    : null
+}
 </script>
 
 <template>
@@ -57,23 +63,19 @@ const featuredApartments = computed(() => {
           :key="apt.id"
           class="featured-card"
         >
-          <img
-            v-if="apt.image"
-            :src="apt.image"
+        <img
+            v-if="getFirstImage(apt)"
+            :src="getFirstImage(apt)"
             :alt="apt.title"
             class="featured-card__img"
-          />
-          <div class="featured-card__body">
+           />
+        <div class="featured-card__body">
             <h3>{{ apt.title }}</h3>
             <p class="featured-card__location">{{ apt.location }}</p>
-            <p class="featured-card__price">
-              <strong>{{ apt.pricePerNight }} €</strong> / noc
-            </p>
+            <p class="featured-card__price"><strong>{{ apt.pricePerNight }} €</strong> / noc</p>
             <RouterLink
               :to="{ name: 'apartment-detail', params: { slug: apt.slug } }"
-              class="featured-card__link"
-            >
-              Detail apartmánu
+              class="featured-card__link">Detail apartmánu
             </RouterLink>
           </div>
         </article>

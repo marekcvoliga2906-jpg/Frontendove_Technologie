@@ -11,7 +11,7 @@ export const useApartmentStore = defineStore('apartments', () => {
     query: '',
     guests: null,
     maxPrice: null,
-    amenity: '',
+    amenities: [],
   })
 
   async function fetchApartments(force = false) {
@@ -51,9 +51,9 @@ export const useApartmentStore = defineStore('apartments', () => {
     const index = favorites.value.indexOf(id)
 
     if (index === -1) {
-      favorites.value.push(id)
+      favorites.value.push(apartmentId)
     } else {
-      favorites.value.splice(index, 1)
+      favorites.value = favorites.value.filter((id) => id !== apartmentId)
     }
 
     localStorage.setItem('favoriteApartments', JSON.stringify(favorites.value))
@@ -68,35 +68,48 @@ export const useApartmentStore = defineStore('apartments', () => {
       query: '',
       guests: null,
       maxPrice: null,
-      amenity: '',
+      amenities: [],
     }
   }
 
-  const filteredApartments = computed(() => {
-    return apartments.value.filter((apt) => {
-      const q = filters.value.query.trim().toLowerCase()
-      const matchesQuery =
-        !q ||
-        apt.title.toLowerCase().includes(q) ||
-        apt.location.toLowerCase().includes(q)
+const filteredApartments = computed(() => {
+  const filtered = apartments.value.filter((apt) => {
+    const q = filters.value.query.trim().toLowerCase()
 
-      const guestCount = filters.value.guests ? Number(filters.value.guests) : null
-      const matchesGuests =
-        !guestCount ||
-        (guestCount >= Number(apt.minGuests || 1) &&
-          guestCount <= Number(apt.maxGuests || 99))
+    const matchesQuery =
+      !q ||
+      apt.title.toLowerCase().includes(q) ||
+      apt.location.toLowerCase().includes(q)
 
-      const matchesPrice =
-        !filters.value.maxPrice ||
-        Number(apt.pricePerNight) <= Number(filters.value.maxPrice)
+    const guestCount = filters.value.guests ? Number(filters.value.guests) : null
+    const matchesGuests =
+      !guestCount ||
+      (guestCount >= Number(apt.minGuests || 1) &&
+        guestCount <= Number(apt.maxGuests || 99))
 
-      const matchesAmenity =
-        !filters.value.amenity ||
-        (Array.isArray(apt.amenities) && apt.amenities.includes(filters.value.amenity))
+    const matchesPrice =
+      !filters.value.maxPrice ||
+      Number(apt.pricePerNight) <= Number(filters.value.maxPrice)
 
-      return matchesQuery && matchesGuests && matchesPrice && matchesAmenity
-    })
+    const selectedAmenities = filters.value.amenities
+    const matchesAmenities =
+      selectedAmenities.length === 0 ||
+      (Array.isArray(apt.amenities) &&
+        selectedAmenities.every((item) => apt.amenities.includes(item)))
+
+    return matchesQuery && matchesGuests && matchesPrice && matchesAmenities
   })
+
+  return [...filtered].sort((a, b) => {
+    const indexA = favorites.value.indexOf(a.id)
+    const indexB = favorites.value.indexOf(b.id)
+
+    if (indexA === -1 && indexB === -1) return 0
+    if (indexA === -1) return 1
+    if (indexB === -1) return -1
+    return indexA - indexB
+  })
+})
 
   const availableAmenities = computed(() => {
     const set = new Set()
