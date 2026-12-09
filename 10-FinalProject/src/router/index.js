@@ -37,7 +37,7 @@ const router = createRouter({
       redirect: { name: 'home' },
     },
   ],
-  scrollBehavior(to, from, savedPosition) {
+  scrollBehavior(_to, _from, savedPosition) {
     if (savedPosition) {
       return savedPosition
     }
