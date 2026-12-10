@@ -101,14 +101,17 @@ const filteredApartments = computed(() => {
   })
 
   return [...filtered].sort((a, b) => {
-    const indexA = favorites.value.indexOf(a.id)
-    const indexB = favorites.value.indexOf(b.id)
-
-    if (indexA === -1 && indexB === -1) return 0
-    if (indexA === -1) return 1
-    if (indexB === -1) return -1
-    return indexA - indexB
-  })
+  const aFav = favorites.value.includes(a.id)
+  const bFav = favorites.value.includes(b.id)
+  
+  if (aFav && !bFav) return -1 
+  if (!aFav && bFav) return 1
+  
+  if (aFav && bFav) {
+    return favorites.value.indexOf(a.id) - favorites.value.indexOf(b.id)
+  }
+  return 0
+})
 })
 
   const availableAmenities = computed(() => {
