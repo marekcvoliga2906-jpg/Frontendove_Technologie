@@ -1,20 +1,20 @@
-<script setup>
-defineProps({
-  title: {
-    type: String,
-    default: 'Žiadne položky na zobrazenie',
+<script setup lang="ts">
+withDefaults(
+  defineProps<{
+    title?: string;
+    description?: string;
+    actionLabel?: string;
+  }>(),
+  {
+    title: 'Žiadne položky na zobrazenie',
+    description: '',
+    actionLabel: '',
   },
-  description: {
-    type: String,
-    default: '',
-  },
-  actionLabel: {
-    type: String,
-    default: '',
-  },
-})
+);
 
-defineEmits(['action'])
+const emit = defineEmits<{
+  action: [];
+}>();
 </script>
 
 <template>
@@ -25,7 +25,7 @@ defineEmits(['action'])
       v-if="actionLabel"
       type="button"
       class="empty-state__btn"
-      @click="$emit('action')"
+      @click="emit('action')"
     >
       {{ actionLabel }}
     </button>

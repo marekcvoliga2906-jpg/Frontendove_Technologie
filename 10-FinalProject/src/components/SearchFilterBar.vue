@@ -1,7 +1,7 @@
-<script setup>
-import { useApartmentStore } from '@/stores/useApartmentStore'
+<script setup lang="ts">
+import { useApartmentStore } from '@/stores/useApartmentStore';
 
-const apartmentStore = useApartmentStore()
+const apartmentStore = useApartmentStore();
 </script>
 
 <template>
@@ -39,23 +39,26 @@ const apartmentStore = useApartmentStore()
         />
       </div>
 
-      <div v-if="apartmentStore.availableAmenities.length > 0" class="amenities-filter">
-      <span class="amenities-filter__label">Vybavenie:</span>
-      <div class="amenities-filter__list">
-        <label
-          v-for="amenity in apartmentStore.availableAmenities"
-          :key="amenity"
-          class="amenity-chip"
-        >
-          <input
-            v-model="apartmentStore.filters.amenities"
-            type="checkbox"
-            :value="amenity"
-          />
-          <span>{{ amenity }}</span>
-        </label>
+      <div
+        v-if="apartmentStore.availableAmenities.length > 0"
+        class="amenities-filter"
+      >
+        <span class="amenities-filter__label">Vybavenie:</span>
+        <div class="amenities-filter__list">
+          <label
+            v-for="amenity in apartmentStore.availableAmenities"
+            :key="amenity"
+            class="amenity-chip"
+          >
+            <input
+              v-model="apartmentStore.filters.amenities"
+              type="checkbox"
+              :value="amenity"
+            />
+            <span>{{ amenity }}</span>
+          </label>
+        </div>
       </div>
-    </div>
     </div>
 
     <div class="filter-bar__actions">

@@ -1,15 +1,15 @@
-<script setup>
-import { onMounted } from 'vue'
-import { useApartmentStore } from '@/stores/useApartmentStore'
-import SearchFilterBar from '@/components/SearchFilterBar.vue'
-import ApartmentCard from '@/components/ApartmentCard.vue'
-import EmptyState from '@/components/EmptyState.vue'
+<script setup lang="ts">
+import { onMounted } from 'vue';
+import { useApartmentStore } from '@/stores/useApartmentStore';
+import SearchFilterBar from '@/components/SearchFilterBar.vue';
+import ApartmentCard from '@/components/ApartmentCard.vue';
+import EmptyState from '@/components/EmptyState.vue';
 
-const apartmentStore = useApartmentStore()
+const apartmentStore = useApartmentStore();
 
-onMounted(() => {
-  apartmentStore.fetchApartments()
-})
+onMounted((): void => {
+  void apartmentStore.fetchApartments();
+});
 </script>
 
 <template>

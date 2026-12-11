@@ -1,23 +1,24 @@
-<script setup>
-import { computed, onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
-import { useApartmentStore } from '@/stores/useApartmentStore'
-import EmptyState from '@/components/EmptyState.vue'
+<script setup lang="ts">
+import { computed, onMounted } from 'vue';
+import { RouterLink } from 'vue-router';
+import { useApartmentStore } from '@/stores/useApartmentStore';
+import type { Apartment } from '@/types/models';
+import EmptyState from '@/components/EmptyState.vue';
 
-const apartmentStore = useApartmentStore()
+const apartmentStore = useApartmentStore();
 
-onMounted(() => {
-  apartmentStore.fetchApartments()
-})
+onMounted((): void => {
+  void apartmentStore.fetchApartments();
+});
 
-const featuredApartments = computed(() => {
-  return apartmentStore.apartments.slice(0, 3)
-})
+const featuredApartments = computed<Apartment[]>(() => {
+  return apartmentStore.apartments.slice(0, 3);
+});
 
-function getFirstImage(apt) {
+function getFirstImage(apt: Apartment | null | undefined): string | null {
   return Array.isArray(apt?.images) && apt.images.length > 0
-    ? apt.images[0]
-    : null
+    ? (apt.images[0] ?? null)
+    : null;
 }
 </script>
 
@@ -63,19 +64,23 @@ function getFirstImage(apt) {
           :key="apt.id"
           class="featured-card"
         >
-        <img
+          <img
             v-if="getFirstImage(apt)"
-            :src="getFirstImage(apt)"
+            :src="getFirstImage(apt) ?? undefined"
             :alt="apt.title"
             class="featured-card__img"
-           />
-        <div class="featured-card__body">
+          />
+          <div class="featured-card__body">
             <h3>{{ apt.title }}</h3>
             <p class="featured-card__location">{{ apt.location }}</p>
-            <p class="featured-card__price"><strong>{{ apt.pricePerNight }} €</strong> / noc</p>
+            <p class="featured-card__price">
+              <strong>{{ apt.pricePerNight }} €</strong> / noc
+            </p>
             <RouterLink
               :to="{ name: 'apartment-detail', params: { slug: apt.slug } }"
-              class="featured-card__link">Detail apartmánu
+              class="featured-card__link"
+            >
+              Detail apartmánu
             </RouterLink>
           </div>
         </article>

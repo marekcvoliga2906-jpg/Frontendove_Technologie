@@ -1,12 +1,12 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 import { useBookingStore } from '@/stores/useBookingStore'
 
 const bookingStore = useBookingStore()
 
-onMounted(() => {
-  bookingStore.fetchBookings()
+onMounted((): void => {
+  void bookingStore.fetchBookings()
 })
 </script>
 
@@ -18,7 +18,8 @@ onMounted(() => {
       <nav class="nav-links">
         <RouterLink :to="{ name: 'home' }">Domov</RouterLink>
         <RouterLink :to="{ name: 'apartments' }">Apartmány</RouterLink>
-        <RouterLink :to="{ name: 'reservations' }">Moje rezervácie
+        <RouterLink :to="{ name: 'reservations' }">
+          Moje rezervácie
           <span v-if="bookingStore.confirmedBookings.length > 0" class="badge">
             {{ bookingStore.confirmedBookings.length }}
           </span>

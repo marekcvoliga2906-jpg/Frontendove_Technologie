@@ -1,28 +1,28 @@
-<script setup>
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
-import { useApartmentStore } from '@/stores/useApartmentStore'
+<script setup lang="ts">
+import { computed } from 'vue';
+import { RouterLink } from 'vue-router';
+import { useApartmentStore } from '@/stores/useApartmentStore';
+import type { Apartment } from '@/types/models';
 
-const props = defineProps({
-  apartment: {
-    type: Object,
-    required: true,
-  },
-})
+const props = defineProps<{
+  apartment: Apartment;
+}>();
 
-const apartmentStore = useApartmentStore()
+const apartmentStore = useApartmentStore();
 
-const coverImage = computed(() => {
-  return Array.isArray(props.apartment?.images) && props.apartment.images.length > 0
-    ? props.apartment.images[0] : null
-})
+const coverImage = computed<string | null>(() => {
+  return Array.isArray(props.apartment.images) &&
+    props.apartment.images.length > 0
+    ? (props.apartment.images[0] ?? null)
+    : null;
+});
 
-const favorite = computed(() => {
-  return apartmentStore.isFavorite(props.apartment.id)
-})
+const favorite = computed<boolean>(() => {
+  return apartmentStore.isFavorite(props.apartment.id);
+});
 
-function onToggleFavorite() {
-  apartmentStore.toggleFavorite(props.apartment.id)
+function onToggleFavorite(): void {
+  apartmentStore.toggleFavorite(props.apartment.id);
 }
 </script>
 
