@@ -1,18 +1,17 @@
 <script setup lang="ts">
-defineProps<{
-  nights: number;
-  pricePerNight: number;
-  totalPrice: number;
-}>();
+import { defineProps } from 'vue'
+
+defineProps({
+  nights: {type: Number,required: true,},
+  pricePerNight: {type: Number,required: true,},
+  totalPrice: {type: Number,required: true,},
+})
 </script>
 
 <template>
   <div v-if="nights > 0" class="price-summary">
     <p class="price-summary__row">
-      <span>
-        {{ pricePerNight }} € × {{ nights }}
-        {{ nights === 1 ? 'noc' : nights >= 2 && nights <= 4 ? 'noci' : 'nocí' }}
-      </span>
+      <span>{{ pricePerNight }} € × {{ nights }} {{ nights === 1 ? 'noc' : nights >= 2 && nights <= 4 ? 'noci' : 'nocí' }}</span>
     </p>
     <p class="price-summary__total">
       Spolu: <strong>{{ totalPrice }} €</strong>

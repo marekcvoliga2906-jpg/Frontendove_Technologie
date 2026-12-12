@@ -4,26 +4,11 @@ import PriceSummaryBox from '@/components/PriceSummaryBox.vue'
 import type { Booking } from '@/types/models';
 
 const props = defineProps({
-  apartment: {
-    type: Object,
-    required: true,
-  },
-  bookedDates: {
-    type: Array,
-    default: () => [],
-  },
-  submitting: {
-    type: Boolean,
-    default: false,
-  },
-  externalError: {
-    type: String,
-    default: '',
-  },
-  bookingSuccess: {
-    type: Boolean,
-    default: false,
-  },
+  apartment: {type: Object,required: true,},
+  bookedDates: {type: Array,default: () => [],},
+  submitting: {type: Boolean,default: false,},
+  externalError: {type: String,default: '',},
+  bookingSuccess: {type: Boolean,default: false,},
 })
 
 const emit = defineEmits(['submit-booking', 'reset-feedback'])
