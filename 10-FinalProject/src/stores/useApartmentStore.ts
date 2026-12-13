@@ -31,6 +31,27 @@ export const useApartmentStore = defineStore('apartments', () => {
     amenities: [],
   });
 
+  function extractErrorMessage(
+  data: unknown,
+  fallback = 'Nepodarilo sa načítať apartmány.'
+): string {
+  if (typeof data !== 'object' || data === null) {
+    return fallback;
+  }
+
+  if (!('error' in data)) {
+    return fallback;
+  }
+
+  const errorValue = (data as { error?: unknown }).error;
+
+  if (typeof errorValue !== 'string') {
+    return fallback;
+  }
+
+  return errorValue;
+}
+
   async function fetchApartments(force = false): Promise<void> {
     if (apartments.value.length > 0 && !force) {
       return;
@@ -44,15 +65,8 @@ export const useApartmentStore = defineStore('apartments', () => {
       const data: unknown = await response.json();
 
       if (!response.ok) {
-        const message =
-          typeof data === 'object' &&
-          data !== null &&
-          'error' in data &&
-          typeof (data as { error?: unknown }).error === 'string'
-            ? (data as { error: string }).error
-            : 'Nepodarilo sa načítať apartmány.';
-        throw new Error(message);
-      }
+      throw new Error(extractErrorMessage(data));
+     }
 
       apartments.value = Array.isArray(data) ? (data as Apartment[]) : [];
     } catch (err: unknown) {
@@ -64,6 +78,7 @@ export const useApartmentStore = defineStore('apartments', () => {
       loading.value = false;
     }
   }
+
 
   function getApartmentBySlug(slug: string): Apartment | null {
     return apartments.value.find((apt) => apt.slug === slug) ?? null;
