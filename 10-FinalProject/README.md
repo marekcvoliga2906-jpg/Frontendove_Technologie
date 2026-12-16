@@ -40,3 +40,12 @@ npm run dev
 ```sh
 npm run build
 ```
+
+## GitHub Pages
+
+The site is deployed from the `main` branch by the GitHub Actions workflow:
+
+https://marekcvoliga2906-jpg.github.io/Frontendove_Technologie/
+
+When the API is unavailable, the frontend displays a sample apartment catalog.
+Creating and viewing reservations still requires the backend and database.

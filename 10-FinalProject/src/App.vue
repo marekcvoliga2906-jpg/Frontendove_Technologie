@@ -2,8 +2,10 @@
 import { onMounted } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 import { useBookingStore } from '@/stores/useBookingStore'
+import { useApartmentStore } from '@/stores/useApartmentStore'
 
 const bookingStore = useBookingStore()
+const apartmentStore = useApartmentStore()
 
 onMounted((): void => {
   void bookingStore.fetchBookings()
@@ -26,6 +28,13 @@ onMounted((): void => {
         </RouterLink>
       </nav>
     </header>
+
+    <p v-if="apartmentStore.isUsingDemoData" class="backend-notice" role="status">
+      Backend nie je dostupný — zobrazuje sa ukážkový katalóg. Rezervácie vyžadujú backend.
+      <button type="button" @click="apartmentStore.fetchApartments(true)">
+        Skúsiť znova
+      </button>
+    </p>
 
     <main class="main-content">
       <RouterView />
@@ -84,5 +93,24 @@ onMounted((): void => {
 .main-content {
   flex: 1;
   padding: 2rem;
+}
+
+.backend-notice {
+  margin: 0;
+  padding: 0.75rem 2rem;
+  background-color: #fff7ed;
+  color: #9a3412;
+  text-align: center;
+}
+
+.backend-notice button {
+  margin-left: 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }
 </style>
