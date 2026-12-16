@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import type { Apartment, ApartmentFilters } from '@/types/models';
-import { demoApartments } from '@/data/demoApartments';
 
 const FAVORITES_KEY = 'favoriteApartments';
 
@@ -23,7 +22,6 @@ export const useApartmentStore = defineStore('apartments', () => {
   const apartments = ref<Apartment[]>([]);
   const loading = ref(false);
   const error = ref<string | null>(null);
-  const isUsingDemoData = ref(false);
   const favorites = ref<number[]>(loadFavorites());
 
   const filters = ref<ApartmentFilters>({
@@ -67,18 +65,15 @@ export const useApartmentStore = defineStore('apartments', () => {
       const data: unknown = await response.json();
 
       if (!response.ok) {
-        throw new Error(extractErrorMessage(data));
-      }
+      throw new Error(extractErrorMessage(data));
+     }
 
       apartments.value = Array.isArray(data) ? (data as Apartment[]) : [];
-      isUsingDemoData.value = false;
     } catch (err: unknown) {
       error.value =
         err instanceof Error
           ? err.message
           : 'Chyba pri komunikácii so serverom.';
-      apartments.value = demoApartments;
-      isUsingDemoData.value = true;
     } finally {
       loading.value = false;
     }
@@ -196,7 +191,6 @@ export const useApartmentStore = defineStore('apartments', () => {
     apartments,
     loading,
     error,
-    isUsingDemoData,
     favorites,
     filters,
     fetchApartments,

@@ -45,7 +45,7 @@ function getFirstImage(apt: Apartment | null | undefined): string | null {
       </p>
 
       <EmptyState
-        v-else-if="apartmentStore.error && apartmentStore.apartments.length === 0"
+        v-else-if="apartmentStore.error"
         title="Nepodarilo sa načítať apartmány"
         :description="apartmentStore.error"
         action-label="Skúsiť znova"
